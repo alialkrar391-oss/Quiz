@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Interactive Bioinformatics Quiz | 80 True/False Questions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #eef2f7;
+            padding: 30px 20px;
+            color: #1a2c3e;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0.2in;
+            }
+            .question-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid #ccc;
+            }
+            .choice-btn {
+                background: #eee !important;
+                border: 1px solid #aaa !important;
+            }
+            .quiz-footer, .score-header {
+                display: none;
+            }
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 20px 28px 40px;
+        }
+
+        .header {
+            background: linear-gradient(130deg, #0b3b5f, #1c6d8f);
+            color: white;
+            border-radius: 28px;
+            padding: 28px 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .score-header {
+            background: #e9f2f9;
+            padding: 12px 25px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .score-board {
+            background: #0b3b5f;
+            color: white;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .quiz-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .quiz-btn {
+            background: #2c7da0;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .quiz-btn.reset {
+            background: #5f6c7a;
+        }
+
+        .quiz-btn:hover {
+            transform: scale(0.97);
+            opacity: 0.9;
+        }
+
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 1px solid #dce5ec;
+            border-radius: 24px;
+            padding: 18px 22px;
+            transition: 0.1s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            color: #0a2e3f;
+        }
+
+        .question-number {
+            display: inline-flex;
+            background: #1b5a7a;
+            color: white;
+            font-weight: bold;
+            font-size: 0.75rem;
+            width: 28px;
+            height: 28px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            margin-right: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .choice-btn {
+            border: none;
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+            background: #f0f4f9;
+            color: #1f4e6e;
+            border: 1px solid #cfdfed;
+        }
+
+        .choice-btn.true-btn:hover {
+            background: #c8f0dc;
+            border-color: #2c9c6b;
+        }
+        .choice-btn.false-btn:hover {
+            background: #ffddda;
+            border-color: #e06c6c;
+        }
+
+        .choice-btn.selected-true {
+            background: #2e9c6b;
+            color: white;
+            border-color: #2e9c6b;
+        }
+        .choice-btn.selected-false {
+            background: #c23d3d;
+            color: white;
+            border-color: #c23d3d;
+        }
+
+        .feedback {
+            font-size: 0.8rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #f8fafd;
+            margin-top: 10px;
+            border-left: 4px solid;
+        }
+        .feedback.correct {
+            background: #e0f7ec;
+            border-left-color: #2e9c6b;
+            color: #155f3a;
+        }
+        .feedback.wrong {
+            background: #ffeae9;
+            border-left-color: #d9534f;
+            color: #a52222;
+        }
+
+        footer {
+            margin-top: 45px;
+            text-align: center;
+            font-size: 0.72rem;
+            color: #6a879f;
+            border-top: 1px solid #d9e2ec;
+            padding-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 15px;
+            }
+            .score-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .quiz-controls {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🧬 Bioinformatics Interactive Quiz</h1>
+        <p>80 True / False Questions — Pairwise Alignment, MSA, Databases, PAM/BLOSUM & more</p>
+    </div>
+
+    <div class="score-header">
+        <div class="score-board" id="liveScore">📊 Score: 0 / 80 Correct</div>
+        <div class="quiz-controls">
+            <button class="quiz-btn" id="submitAllBtn">🏁 Finish & Show Result</button>
+            <button class="quiz-btn reset" id="resetQuizBtn">🔄 Reset All Answers</button>
+        </div>
+    </div>
+
+    <div class="questions-grid" id="questionsContainer"></div>
+    <footer>
+        ✅ Click TRUE or FALSE for each question — instant feedback and explanation appear immediately.<br>
+        📚 Covers: Primary/Secondary databases, pairwise alignment (global/local), dot plots, PAM/BLOSUM matrices, MSA (progressive/iterative), homology, specialized databases.
+    </footer>
+</div>
+
+<script>
+    // ================================================================
+    // 80 TRUE/FALSE QUESTIONS with answers & explanations
+    // ================================================================
+    const questions = [
+        { text: "Flat file databases store data in multiple linked tables, making them highly efficient for complex queries.", answer: false, explanation: "Flat file databases use a single table/file without relationships; efficiency for complex queries is low." },
+        { text: "Relational databases organize data into multiple tables connected by shared keys (foreign keys).", answer: true, explanation: "RDBMS uses tables connected via keys to reduce redundancy and allow structured querying (SQL)." },
+        { text: "In a flat file database, searching for a specific value often requires reading the entire file, which is inefficient for large datasets.", answer: true, explanation: "Flat files lack indexing; computers must scan sequentially, causing memory-intensive operations." },
+        { text: "The GenBank, EMBL, and DDBJ primary databases exchange data daily and form the International Nucleotide Sequence Database Collaboration.", answer: true, explanation: "These three primary databases synchronize daily, ensuring identical sequence content globally." },
+        { text: "Object-oriented databases (OODB) store data as objects with pointers, which makes them less flexible than relational databases for complex hierarchies.", answer: false, explanation: "OODBs are designed specifically to handle complex hierarchical relationships and are very flexible." },
+        { text: "SWISS-PROT is a primary database that stores raw nucleotide sequences without manual annotation.", answer: false, explanation: "SWISS-PROT is a high-quality, manually curated secondary database (protein sequences)." },
+        { text: "The PAM matrix is based on an evolutionary model where 1 PAM unit represents 1% of amino acid positions that have been changed.", answer: true, explanation: "PAM1 corresponds to 1% divergence; higher PAM numbers represent greater evolutionary distance." },
+        { text: "BLOSUM matrices are derived from conserved blocks of protein families and do not rely on extrapolation from closely related sequences.", answer: true, explanation: "BLOSUM uses direct substitution counts from conserved blocks; high BLOSUM numbers indicate closely related sequences." },
+        { text: "In protein alignments, a positive score in a substitution matrix means the substitution occurs less frequently than random chance.", answer: false, explanation: "Positive scores indicate substitutions more frequent than random, conserving function." },
+        { text: "Global alignment (Needleman-Wunsch) is best suited for sequences of similar length and high overall similarity.", answer: true, explanation: "Global alignment aligns end-to-end, ideal for closely related sequences of comparable length." },
+        { text: "Local alignment (Smith-Waterman) is appropriate for detecting conserved motifs or domains in distantly related sequences.", answer: true, explanation: "Smith-Waterman finds best local regions, ignoring unrelated flanking regions." },
+        { text: "In dot matrix plots, a broken diagonal line indicates the presence of inverted repeats rather than insertions/deletions.", answer: false, explanation: "Broken diagonals typically indicate insertions or deletions (indels); parallel diagonals indicate repeats." },
+        { text: "Homology is a quantitative measure expressed as a percentage; two sequences can be 40% homologous.", answer: false, explanation: "Homology is qualitative (either homologous or not, based on common ancestry), not a percentage." },
+        { text: "Two proteins with low sequence identity (e.g., 15%) cannot share similar three-dimensional structures.", answer: false, explanation: "Proteins in the 'twilight zone' can have similar structures despite low sequence identity." },
+        { text: "The Entrez system developed by NCBI integrates multiple databases including PubMed, GenBank, Protein, and Structure.", answer: true, explanation: "Entrez is a unified search engine linking literature, sequences, structures, taxonomy and more." },
+        { text: "Pfam is a specialized database focusing only on nucleic acid sequences from bacteria.", answer: false, explanation: "Pfam is a secondary database of protein families represented by multiple sequence alignments." },
+        { text: "Progressive alignment methods build a multiple sequence alignment stepwise using a guide tree; early errors can propagate.", answer: true, explanation: "Progressive alignment (ClustalW) aligns most similar first; mistakes in early steps are carried forward." },
+        { text: "Iterative alignment methods (e.g., MUSCLE, MAFFT) refine alignments repeatedly to correct early errors.", answer: true, explanation: "Iterative strategies re-evaluate and realign sequences, improving accuracy, especially for divergent sequences." },
+        { text: "CSV (Comma Separated Values) is an example of a relational database format that supports complex queries.", answer: false, explanation: "CSV is a flat file format, plain text, without relational capabilities." },
+        { text: "The PAM250 matrix is suitable for detecting very closely related sequences (>85% identity).", answer: false, explanation: "Low PAM numbers (e.g., PAM30) are for close sequences; PAM250 is for distant homologs." },
+        { text: "In BLAST, the underlying algorithm is based on pairwise local alignment (heuristic approximation of Smith-Waterman).", answer: true, explanation: "BLAST uses word-based seeding and local alignment to rapidly find similar regions." },
+        { text: "Secondary databases such as PROSITE use motifs and profiles to analyze protein families and domains.", answer: true, explanation: "PROSITE is a database of protein families using patterns/profiles to identify functional domains." },
+        { text: "The Smith-Waterman algorithm allows negative scores in the scoring matrix and traceback starts from the highest positive cell.", answer: false, explanation: "In local alignment, matrix cells are never negative (minimum zero), and traceback starts from max score." },
+        { text: "Affine gap penalty models apply two distinct penalties: gap opening penalty and gap extension penalty.", answer: true, explanation: "Affine penalties (open + extension) are biologically realistic, penalizing longer gaps less severely." },
+        { text: "The Protein Data Bank (PDB) is a primary database for experimentally determined 3D structures of proteins and nucleic acids.", answer: true, explanation: "PDB stores structural data from X-ray, NMR, cryo-EM; it’s a major primary resource." },
+        { text: "In relational databases, redundancy is high because the same information is stored in multiple tables without normalization.", answer: false, explanation: "RDBMS reduces redundancy via normalization, sharing data across linked tables." },
+        { text: "FlyBase and TAIR are examples of specialized databases focusing on specific organisms (Drosophila and Arabidopsis).", answer: true, explanation: "Specialized databases serve defined research communities: FlyBase (fruit fly genetics), TAIR (Arabidopsis genome)." },
+        { text: "BLOSUM62 is frequently used for general protein similarity searches; it is effective for detecting both close and distant homologs.", answer: true, explanation: "BLOSUM62 offers a good balance and is the default in many alignment tools (BLAST, PSI-BLAST)." },
+        { text: "If two sequences align with high similarity, they must be homologous (share a common ancestor).", answer: false, explanation: "High similarity can occur by chance (convergent evolution); homology must be inferred from evidence." },
+        { text: "A gap in a sequence alignment represents an insertion or deletion that occurred during evolution.", answer: true, explanation: "Indels are evolutionary events; gaps in alignment reflect insertion/deletion of residues." },
+        { text: "Dynamic programming for global alignment guarantees the optimal alignment given the scoring scheme.", answer: true, explanation: "Needleman-Wunsch provides mathematically optimal global alignment under specified substitution and gap penalties." },
+        { text: "The main advantage of object-relational databases (ORDB) is that they avoid any object-oriented features to remain simple.", answer: false, explanation: "ORDB combines relational tables with object-types (arrays, nested tables), reducing object-relational mismatch." },
+        { text: "UniProt integrates data from SWISS-PROT, TrEMBL, and PIR to provide a comprehensive protein resource.", answer: true, explanation: "UniProt is the universal protein resource, merging annotations from these major databases." },
+        { text: "High PAM numbers (e.g., PAM250) correspond to high sequence identity and recent divergence.", answer: false, explanation: "High PAM numbers indicate greater evolutionary distance (less identity, ~20-25% identity for PAM250)." },
+        { text: "In multiple sequence alignment (MSA), the sum-of-pairs (SP) score is one measure to evaluate alignment quality.", answer: true, explanation: "SP score sums pairwise scores from all pairs; used for optimization in iterative methods." },
+        { text: "ClustalW and Clustal Omega are examples of iterative alignment algorithms only.", answer: false, explanation: "ClustalW is progressive; Clustal Omega uses mBed and progressive, not purely iterative (though can refine)." },
+        { text: "The dot matrix method can detect insertions, deletions, and direct repeats but does not produce a quantitative optimal alignment.", answer: true, explanation: "Dot plots provide visual pattern recognition, but no optimal alignment string." },
+        { text: "Conservative amino acid substitutions (e.g., Leu ↔ Ile) typically receive positive scores in substitution matrices.", answer: true, explanation: "Conservative changes preserve physicochemical properties, common in evolution → positive log-odds scores." },
+        { text: "The Entrez database does not support links between gene information and PubMed literature; it only stores sequences.", answer: false, explanation: "Entrez strongly interconnects nucleotide, protein, PubMed, OMIM, and taxonomy via cross-links." },
+        { text: "The main drawback of biological databases includes sequence errors, redundancy, and annotation errors.", answer: true, explanation: "Sequencing errors, duplicated submissions, and functional misannotation are known limitations." },
+        { text: "In a PAM matrix, a negative score means the substitution is chemically impossible.", answer: false, explanation: "Negative score means substitution is less frequent than random, not impossible; still can occur." },
+        { text: "Multiple sequence alignment (MSA) can be used to design degenerate PCR primers based on conserved regions.", answer: true, explanation: "MSA identifies conserved motifs, allowing degenerate primers for related sequences." },
+        { text: "Object-oriented databases (OODB) are less suitable for representing hierarchical biological data such as gene ontologies.", answer: false, explanation: "OODB excels at representing complex hierarchies and nested objects." },
+        { text: "The Needleman-Wunsch algorithm uses a traceback that starts from the top-left cell and moves to bottom-right.", answer: false, explanation: "Traceback starts at bottom-right (last cell) and proceeds to top-left." },
+        { text: "FASTA and BLAST are heuristic methods used for fast database similarity searching.", answer: true, explanation: "Heuristic methods sacrifice some sensitivity for speed, using word matching and hashing." },
+        { text: "The BLOSUM matrix series with lower numbers (e.g., BLOSUM45) are designed for more distantly related proteins.", answer: true, explanation: "BLOSUM45 derived from sequences <45% identity; lower BLOSUM number → more divergent." },
+        { text: "In relational databases, a primary key uniquely identifies each row in a table.", answer: true, explanation: "Primary keys enforce entity integrity; used to link tables via foreign keys." },
+        { text: "The major disadvantage of the Smith-Waterman algorithm is its inability to detect local similarities.", answer: false, explanation: "Smith-Waterman is specifically designed for local similarities; disadvantage is computational complexity." },
+        { text: "OMIM (Online Mendelian Inheritance in Man) is a primary nucleotide sequence database.", answer: false, explanation: "OMIM is a database of genetic disorders and phenotypes, not raw sequences." },
+        { text: "Gap penalties are essential to prevent introduction of excessive gaps that produce biologically unrealistic alignments.", answer: true, explanation: "Without gap penalties, algorithms would insert many gaps to increase matches artificially." },
+        { text: "The main difference between global and local alignment is that local alignment forces entire sequences to be matched from end to end.", answer: false, explanation: "Global aligns entire sequences; local finds optimal subsequences." },
+        { text: "In a dot plot, perpendicular lines may indicate inverted repeats.", answer: true, explanation: "Perpendicular pattern suggests inverted (palindromic) repeats between sequences." },
+        { text: "MUSCLE and T-Coffee are both MSA tools; T-Coffee uses consistency-based approach, often slower but accurate.", answer: true, explanation: "T-Coffee combines multiple alignments; MUSCLE is iterative, fast for large datasets." },
+        { text: "Identity measures exact residue matches, while similarity includes conservative substitutions with similar chemical properties.", answer: true, explanation: "Identity is strict match; similarity accounts for physicochemical resemblance (e.g., positive charge)." },
+        { text: "The 'twilight zone' in protein alignment refers to identity >60% where homology is certain.", answer: false, explanation: "Twilight zone is 20-30% identity — uncertain homology; >30% often safe zone." },
+        { text: "The DDBJ (DNA Data Bank of Japan) is a secondary database that only stores curated protein sequences.", answer: false, explanation: "DDBJ is a primary nucleotide sequence database, partner of GenBank/EMBL." },
+        { text: "Object-relational databases (ORDB) like PostgreSQL allow columns with complex types such as arrays and nested tables.", answer: true, explanation: "ORDB extends relational model with object-oriented capabilities: user-defined types, arrays." },
+        { text: "Progressive alignment is generally more accurate than iterative alignment, especially for highly divergent sequences.", answer: false, explanation: "Iterative methods refine errors, often outperforming progressive for divergent sequences." },
+        { text: "CATH is a classification of protein domain structures (Class, Architecture, Topology, Homologous superfamily).", answer: true, explanation: "CATH is a secondary database for structural classification of protein domains." },
+        { text: "In PAM matrix construction, substitution frequencies are counted from alignments of distantly related sequences (>50% divergent).", answer: false, explanation: "PAM originally used closely related sequences (>85% identity) to build PAM1, then extrapolated." },
+        { text: "A BLAST E-value indicates the number of expected hits with similar score by random chance; lower E-value means more significant.", answer: true, explanation: "E-value reflects statistical significance; smaller E-value indicates better alignment." },
+        { text: "The Ribosomal Database Project (RDP) is a specialized database focused on rRNA sequences and phylogenetics.", answer: true, explanation: "RDP is a specialized resource for ribosomal RNA sequences and analysis." },
+        { text: "In pairwise alignment with linear gap penalty, each gap costs the same regardless of length.", answer: true, explanation: "Linear penalty: each gap position costs equally; simpler than affine but less realistic." },
+        { text: "The RefSeq database is a curated, non-redundant set of sequences including genomic, transcript, and protein data.", answer: true, explanation: "RefSeq provides reference sequences with stable accession numbers, quality annotation." },
+        { text: "BLOSUM matrices are based on a specific evolutionary model assuming a constant mutation rate across sites.", answer: false, explanation: "BLOSUM is empirical derived from conserved blocks, no explicit evolutionary model." },
+        { text: "Point Accepted Mutation (PAM) matrices assume that all substitutions are equally likely.", answer: false, explanation: "PAM matrices are derived from observed substitution frequencies; they strongly vary among amino acids." },
+        { text: "The Smith-Waterman algorithm can be used for both global and local alignment depending on parameters.", answer: false, explanation: "Smith-Waterman is strictly local; Needleman-Wunsch is global." },
+        { text: "Primary databases such as GenBank store data with minimal annotation and are publicly accessible.", answer: true, explanation: "Primary archives accept direct submissions; minimal validation, open access." },
+        { text: "Higher BLOSUM numbers (e.g., BLOSUM80) indicate sequences that are more distantly related than BLOSUM45.", answer: false, explanation: "High BLOSUM numbers (80) are derived from more conserved blocks (≤80% identity), thus for closely related sequences." },
+        { text: "A PAM1 matrix represents an evolutionary distance where 1% of amino acids have changed on average.", answer: true, explanation: "One PAM unit = 1% change; PAM1 matrix corresponds to very short evolutionary time." },
+        { text: "In the Entrez system, users can navigate from a gene record to its sequence, protein product, and related literature.", answer: true, explanation: "NCBI Entrez provides integrated cross-database navigation via linked records." },
+        { text: "The Dali Database focuses on protein 3D structure comparisons and structural classifications.", answer: true, explanation: "Dali is a database of structural alignments based on 3D similarity." },
+        { text: "Gap opening penalty is usually set lower than gap extension penalty to favor longer insertions.", answer: false, explanation: "Opening penalty is typically higher than extension penalty; extension low to allow longer gaps realistically." },
+        { text: "Iterative refinement MSA algorithms are always slower but more accurate than progressive methods for any dataset.", answer: false, explanation: "Trade-off: iterative often more accurate but computational cost higher; for very similar sequences progressive may suffice." },
+        { text: "The term 'similarity' in protein alignments can include both identical matches and conservative replacements.", answer: true, explanation: "Similarity percentage counts positive-scoring substitutions as similar, not just identical." },
+        { text: "TAIR (The Arabidopsis Information Resource) is a specialized database for the plant Arabidopsis thaliana.", answer: true, explanation: "TAIR is a model organism database for Arabidopsis genomics." },
+        { text: "In dot matrix analysis, a continuous diagonal line suggests no similarity between sequences.", answer: false, explanation: "Continuous diagonal indicates strong similarity or identity across the region." }
+    ];
+
+    // Verify count
+    if (questions.length !== 80) console.warn("Question count:", questions.length, "expected 80");
+
+    let userAnswers = new Array(questions.length).fill(null);
+    let evaluated = new Array(questions.length).fill(false);
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        let html = '';
+        questions.forEach((q, idx) => {
+            const userChoice = userAnswers[idx];
+            let feedbackHtml = '';
+            if (evaluated[idx] && userChoice !== null) {
+                const isCorrect = (userChoice === q.answer);
+                feedbackHtml = `<div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+                                    ${isCorrect ? '✓ Correct' : '✗ Incorrect'} &nbsp;|&nbsp; 💡 ${escapeHtml(q.explanation)}
+                                </div>`;
+            }
+            const trueSelected = (userChoice === true) ? 'selected-true' : '';
+            const falseSelected = (userChoice === false) ? 'selected-false' : '';
+            html += `
+                <div class="question-card" data-qidx="${idx}">
+                    <div class="question-text">
+                        <span class="question-number">${idx+1}</span>
+                        ${escapeHtml(q.text)}
+                    </div>
+                    <div class="btn-group">
+                        <button class="choice-btn true-btn ${trueSelected}" data-idx="${idx}" data-val="true">✅ TRUE</button>
+                        <button class="choice-btn false-btn ${falseSelected}" data-idx="${idx}" data-val="false">❌ FALSE</button>
+                    </div>
+                    ${feedbackHtml}
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // Attach event listeners
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                const chosenBool = btn.dataset.val === 'true';
+                userAnswers[idx] = chosenBool;
+                evaluated[idx] = true;
+                renderQuestions();
+                updateScoreDisplay();
+            });
+        });
+    }
+
+    function updateScoreDisplay() {
+        let correctCount = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (evaluated[i] && userAnswers[i] !== null && userAnswers[i] === questions[i].answer) {
+                correctCount++;
+            }
+        }
+        const scoreDiv = document.getElementById('liveScore');
+        if (scoreDiv) scoreDiv.innerText = `📊 Score: ${correctCount} / ${questions.length} Correct`;
+    }
+
+    function resetQuiz() {
+        userAnswers.fill(null);
+        evaluated.fill(false);
+        renderQuestions();
+        updateScoreDisplay();
+    }
+
+    function finishQuiz() {
+        let allCorrect = 0;
+        let unanswered = [];
+        for (let i = 0; i < questions.length; i++) {
+            if (userAnswers[i] !== null && userAnswers[i] === questions[i].answer) allCorrect++;
+            else if (userAnswers[i] === null) unanswered.push(i+1);
+        }
+        if (unanswered.length > 0) {
+            alert(`⚠️ You have ${unanswered.length} unanswered question(s): ${unanswered.join(', ')}.\nPlease answer all questions before finishing.`);
+        } else {
+            alert(`🎉 Quiz Completed!\n\n✅ Final Score: ${allCorrect} out of ${questions.length} correct.\n📈 Percentage: ${Math.round((allCorrect/questions.length)*100)}%`);
+        }
+    }
+
+    window.onload = () => {
+        renderQuestions();
+        updateScoreDisplay();
+        document.getElementById('submitAllBtn').addEventListener('click', finishQuiz);
+        document.getElementById('resetQuizBtn').addEventListener('click', resetQuiz);
+    };
+</script>
+</body>
+</html>
